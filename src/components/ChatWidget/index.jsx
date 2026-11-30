@@ -395,10 +395,16 @@ const ChatWidget = () => {
                           onClick={() => handleRedirectBook(p)}
                           title={t("orderHistory.viewDetailBtn")}
                         >
-                          <img
-                            src={`${import.meta.env.VITE_BACKEND_URL}/upload/${p.img}`}
-                            alt={p.name}
-                          />
+                          {p.img && (
+                            <img
+                              src={
+                                p.img.startsWith("http")
+                                  ? p.img
+                                  : `${import.meta.env.VITE_BACKEND_URL}/upload/${p.img}`
+                              }
+                              alt={p.name}
+                            />
+                          )}
                           <div className="info">
                             <div className="name">{p.name}</div>
                             <div className="price">

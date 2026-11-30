@@ -153,6 +153,7 @@ export const callPlaceAnOrder = (
   note,
   shippingAddress,
   voucherCode,
+  idempotencyKey = null,
 ) => {
   const URL = "/api/v1/orders/placeOrder";
   const data = {
@@ -161,6 +162,7 @@ export const callPlaceAnOrder = (
     note,
     shippingAddress,
     voucherCode,
+    idempotencyKey,
   };
   return axios.post(URL, data);
 };

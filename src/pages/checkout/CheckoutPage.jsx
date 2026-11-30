@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Row,
   Col,
@@ -19,15 +19,14 @@ import CartSteps from "../../components/Cart/CartSteps";
 import ShippingAddressCard from "../../components/Checkout/ShippingAddressCard";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  callBuyNowItem,
   // callFetchCardetails,
   callPlaceAnOrder,
   callCreatePaymentLink,
   callApplyVoucher,
 } from "../../services/api";
 import { clearCart } from "../../redux/slices/cart/CartSlice";
-import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "../../i18n";
+import { useNavigate } from "react-router-dom";
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -37,7 +36,12 @@ const getInitialShippingAddress = () => {
     const saved = localStorage.getItem("food_order_shipping_address");
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (parsed?.recipientName && parsed?.phone && parsed?.province && parsed?.addressDetail) {
+      if (
+        parsed?.recipientName &&
+        parsed?.phone &&
+        parsed?.province &&
+        parsed?.addressDetail
+      ) {
         return parsed;
       }
     }
@@ -48,7 +52,6 @@ const getInitialShippingAddress = () => {
 };
 
 const CheckoutPage = () => {
-  const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [form] = Form.useForm();
@@ -59,7 +62,9 @@ const CheckoutPage = () => {
   const dispatch = useDispatch();
 
   // Shipping Address State
-  const [shippingAddress, setShippingAddress] = useState(getInitialShippingAddress);
+  const [shippingAddress, setShippingAddress] = useState(
+    getInitialShippingAddress,
+  );
 
   // Voucher states
   const [voucherCodeInput, setVoucherCodeInput] = useState("");
@@ -85,8 +90,10 @@ const CheckoutPage = () => {
     setVoucherError("");
     setVoucherSuccessMsg("");
     try {
-
-      const res = await callApplyVoucher({ orderId: 0, code: voucherCodeInput.trim() });
+      const res = await callApplyVoucher({
+        orderId: 0,
+        code: voucherCodeInput.trim(),
+      });
       if (res && res.data) {
         setAppliedVoucher(res.data);
         setVoucherSuccessMsg(t("checkout.voucherValid"));
@@ -95,17 +102,25 @@ const CheckoutPage = () => {
     } catch (e) {
       setAppliedVoucher(null);
       setVoucherError(
-        e?.response?.data?.message || t("checkout.voucherInvalid")
+        e?.response?.data?.message || t("checkout.voucherInvalid"),
       );
     } finally {
       setIsApplyingVoucher(false);
     }
   };
 
+  const idempotencyKeyRef = useRef(
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
+
   const onFinish = async (values) => {
     if (loading) return;
     if (!shippingAddress) {
-      message.warning(t("checkout.pleaseSelectAddress") || "Vui lòng nhập địa chỉ giao hàng!");
+      message.warning(
+        t("checkout.pleaseSelectAddress") || "Vui lòng nhập địa chỉ giao hàng!",
+      );
       return;
     }
     setLoading(true);
@@ -117,7 +132,8 @@ const CheckoutPage = () => {
         paymentMethod,
         values.note,
         shippingAddress,
-        appliedVoucher?.code || null
+        appliedVoucher?.code || null,
+        idempotencyKeyRef.current,
       );
       if (resOrder?.data) {
         message.success(resOrder.message || t("checkout.orderPlacedSuccess"));
@@ -125,13 +141,16 @@ const CheckoutPage = () => {
         if (paymentMethod === "QR") {
           dispatch(clearCart());
           const returnUrl = window.location.origin + "/payment/success";
-          const cancelUrl = window.location.origin + "/payment/cancel?paymentLinkId=" + resOrder.paymentLinkId;
+          const cancelUrl =
+            window.location.origin +
+            "/payment/cancel?paymentLinkId=" +
+            resOrder.paymentLinkId;
 
           try {
             const payLinkRes = await callCreatePaymentLink({
               orderId: newOrderId,
               returnUrl,
-              cancelUrl
+              cancelUrl,
             });
             if (payLinkRes?.data?.checkoutUrl) {
               window.location.href = payLinkRes.data.checkoutUrl;
@@ -179,7 +198,11 @@ const CheckoutPage = () => {
             />
 
             <Card className="checkout-card note-card" bordered={false}>
-              <Form.Item name="note" label={t("checkout.noteLabel")} style={{ marginBottom: 0 }}>
+              <Form.Item
+                name="note"
+                label={t("checkout.noteLabel")}
+                style={{ marginBottom: 0 }}
+              >
                 <TextArea
                   rows={2}
                   placeholder={t("checkout.notePlaceholder")}
@@ -205,7 +228,9 @@ const CheckoutPage = () => {
                   </Text>
                 </Radio>
                 <Radio value="COD" className="payment-option">
-                  <span className="option-title">{t("checkout.codOptionTitle")}</span>
+                  <span className="option-title">
+                    {t("checkout.codOptionTitle")}
+                  </span>
                   <Text type="secondary" className="option-desc">
                     {t("checkout.codOptionDesc")}
                   </Text>
@@ -223,7 +248,7 @@ const CheckoutPage = () => {
 
               <div className="order-items">
                 {cartItems.map((item, index) => (
-                                    <div
+                  <div
                     className="item-row"
                     key={item.id || index}
                     style={{ marginBottom: "16px" }}
@@ -253,17 +278,20 @@ const CheckoutPage = () => {
                     <Text strong>
                       {item.price
                         ? (item.price * (item.quantity || 1)).toLocaleString(
-                          "vi-VN",
-                        ) + "₫"
+                            "vi-VN",
+                          ) + "₫"
                         : "0₫"}
                     </Text>
                   </div>
                 ))}
               </div>
 
-              <div className="voucher-section" style={{ marginTop: 24, marginBottom: 24 }}>
+              <div
+                className="voucher-section"
+                style={{ marginTop: 24, marginBottom: 24 }}
+              >
                 <Text strong>{t("checkout.voucherTitle")}</Text>
-                <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
                   <Input
                     placeholder={t("checkout.voucherInputPlaceholder")}
                     value={voucherCodeInput}
@@ -280,14 +308,18 @@ const CheckoutPage = () => {
                   </Button>
                 </div>
                 {voucherSuccessMsg && (
-                  <div style={{ color: '#52c41a', marginTop: 8, fontSize: 14 }}>
+                  <div style={{ color: "#52c41a", marginTop: 8, fontSize: 14 }}>
                     ✓ {voucherSuccessMsg}
                     <br />
-                    {t("checkout.voucherDiscount")}: -{new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(appliedVoucher?.discountAmount || 0)}
+                    {t("checkout.voucherDiscount")}: -
+                    {new Intl.NumberFormat("vi-VN", {
+                      style: "currency",
+                      currency: "VND",
+                    }).format(appliedVoucher?.discountAmount || 0)}
                   </div>
                 )}
                 {voucherError && (
-                  <div style={{ color: '#ff4d4f', marginTop: 8, fontSize: 14 }}>
+                  <div style={{ color: "#ff4d4f", marginTop: 8, fontSize: 14 }}>
                     {voucherError}
                   </div>
                 )}
@@ -296,7 +328,9 @@ const CheckoutPage = () => {
               <Divider dashed />
 
               <div className="price-row">
-                <Text type="secondary">{t("checkout.merchandiseSubtotal")}</Text>
+                <Text type="secondary">
+                  {t("checkout.merchandiseSubtotal")}
+                </Text>
                 <Text strong>
                   {new Intl.NumberFormat("vi-VN", {
                     style: "currency",
@@ -309,7 +343,8 @@ const CheckoutPage = () => {
                 <div className="price-row">
                   <Text type="secondary">{t("checkout.voucherDiscount")}</Text>
                   <Text type="danger" strong>
-                    -{new Intl.NumberFormat("vi-VN", {
+                    -
+                    {new Intl.NumberFormat("vi-VN", {
                       style: "currency",
                       currency: "VND",
                     }).format(appliedVoucher.discountAmount)}
@@ -334,7 +369,6 @@ const CheckoutPage = () => {
                 </Text>
               </div>
 
-              
               <Button
                 type="primary"
                 size="large"
