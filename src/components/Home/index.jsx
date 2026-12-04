@@ -26,7 +26,12 @@ import {
   SafetyCertificateFilled,
   FireFilled,
 } from "@ant-design/icons";
-import { callFetchAllCategory, callFetchAllProcut } from "../../services/api";
+import {
+  callFetchActiveBanners,
+  callFetchAllCategory,
+  callFetchAllProcut,
+} from "../../services/api";
+import BannerCarousel from "./BannerCarousel";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "../../i18n";
 
@@ -38,6 +43,7 @@ const Home = () => {
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
   const [categoryData, setCategoryData] = useState([]);
+  const [bannerData, setBannerData] = useState([]);
   const [productData, setProductData] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -53,7 +59,18 @@ const Home = () => {
         setCategoryData(res.data.results);
       }
     };
+    const fetchBanners = async () => {
+      try {
+        const res = await callFetchActiveBanners();
+        if (res && Array.isArray(res.data)) {
+          setBannerData(res.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch active banners:", error);
+      }
+    };
     fetchCategories();
+    fetchBanners();
   }, []);
 
   const location = useLocation();
@@ -113,7 +130,9 @@ const Home = () => {
     if (values?.price?.from >= 0 && values?.price?.to >= 0) {
       let f = `from=${values?.price?.from}&to=${values?.price?.to}`;
       if (values?.category?.length) {
-        const cate = values?.category?.map((c) => encodeURIComponent(c)).join(",");
+        const cate = values?.category
+          ?.map((c) => encodeURIComponent(c))
+          .join(",");
         f += `&category=${cate}`;
       }
       setFilter(f);
@@ -250,28 +269,39 @@ const Home = () => {
   return (
     <div className="home-container">
       <div className="container-layout">
-        {/* Hero Banner */}
-        <div className="storefront-hero">
-          <div className="hero-content">
-            <div className="hero-badges">
-              <span className="hero-pill">
-                <FireFilled /> {t("footer.todayMenu")}
-              </span>
-              <span className="hero-pill secondary">
-                <ThunderboltFilled /> {t("product.fastDelivery")}
-              </span>
-              <span className="hero-pill secondary hide-xs">
-                <SafetyCertificateFilled /> {t("product.qualityGuarantee")}
-              </span>
+        {/* Dynamic Banner Carousel with fallback to static Hero */}
+        {bannerData.length > 0 ? (
+          <BannerCarousel
+            banners={bannerData}
+            onSelectCategory={(categoryName) => {
+              form.setFieldsValue({ category: [categoryName] });
+              setFilter(`category=${encodeURIComponent(categoryName)}`);
+              setCurrentPage(1);
+            }}
+          />
+        ) : (
+          <div className="storefront-hero">
+            <div className="hero-content">
+              <div className="hero-badges">
+                <span className="hero-pill">
+                  <FireFilled /> {t("footer.todayMenu")}
+                </span>
+                <span className="hero-pill secondary">
+                  <ThunderboltFilled /> {t("product.fastDelivery")}
+                </span>
+                <span className="hero-pill secondary hide-xs">
+                  <SafetyCertificateFilled /> {t("product.qualityGuarantee")}
+                </span>
+              </div>
+              <Title level={1} className="hero-title">
+                {t("auth.loginHeroTitle")}
+              </Title>
+              <Paragraph className="hero-subtitle">
+                {t("auth.loginHeroDesc")}
+              </Paragraph>
             </div>
-            <Title level={1} className="hero-title">
-              {t("auth.loginHeroTitle")}
-            </Title>
-            <Paragraph className="hero-subtitle">
-              {t("auth.loginHeroDesc")}
-            </Paragraph>
           </div>
-        </div>
+        )}
 
         <Row gutter={[24, 24]}>
           {/* Sidebar Filter - Desktop only */}

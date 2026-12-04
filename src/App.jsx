@@ -36,6 +36,9 @@ import ProfilePage from "./pages/profile/ProfilePage";
 import AdminChatPage from "./pages/admin/chat";
 import DashboardPage from "./pages/admin/dashboard";
 import ManageVoucherPage from "./pages/admin/voucher";
+import ManageBannerPage from "./pages/admin/banner";
+import ManagePopupPage from "./pages/admin/popup";
+import PromoPopup from "./components/PromoPopup/PromoPopup";
 import useSessionGuard from "./hooks/useSessionGuard";
 import { ConfigProvider } from "antd";
 import viVN from "antd/locale/vi_VN";
@@ -50,6 +53,7 @@ const Layout = () => {
 			<Outlet />
 			<Footer />
 			<ChatWidget />
+			<PromoPopup />
 		</div>
 	);
 };
@@ -165,6 +169,22 @@ const router = createBrowserRouter([
 				element: (
 					<ProtectedRoute roles={ ["ADMIN"] }>
 						<ManageVoucherPage />
+					</ProtectedRoute>
+				),
+			},
+			{
+				path: "banner",
+				element: (
+					<ProtectedRoute roles={ ["ADMIN"] }>
+						<ManageBannerPage />
+					</ProtectedRoute>
+				),
+			},
+			{
+				path: "popup",
+				element: (
+					<ProtectedRoute roles={ ["ADMIN"] }>
+						<ManagePopupPage />
 					</ProtectedRoute>
 				),
 			},

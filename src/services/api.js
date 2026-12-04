@@ -325,3 +325,66 @@ export const callFetchVoucherById = (id) => {
 export const callUpdateVoucherStatus = (id, status) => {
   return axios.put(`/api/v1/vouchers/${id}/status`, { status });
 };
+
+export const callUploadImage = (fileImg, folder = "food-order/products") => {
+  const bodyFormData = new FormData();
+  bodyFormData.append("file", fileImg);
+  return axios({
+    method: "post",
+    url: `/api/v1/cloudinary/upload?folder=${encodeURIComponent(folder)}`,
+    data: bodyFormData,
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+};
+
+// Banner APIs
+export const callFetchActiveBanners = () => {
+  return axios.get("/api/v1/banners/active");
+};
+
+export const callFetchAllBanners = (query = "") => {
+  return axios.get(`/api/v1/banners${query}`);
+};
+
+export const callCreateBanner = (data) => {
+  return axios.post("/api/v1/banners", data);
+};
+
+export const callUpdateBanner = (id, data) => {
+  return axios.put(`/api/v1/banners/${id}`, data);
+};
+
+export const callUpdateBannerStatus = (id, active) => {
+  return axios.put(`/api/v1/banners/${id}/status?active=${active}`);
+};
+
+export const callDeleteBanner = (id) => {
+  return axios.delete(`/api/v1/banners/${id}`);
+};
+
+// Popup APIs
+export const callFetchActivePopup = () => {
+  return axios.get("/api/v1/popups/active");
+};
+
+export const callFetchAllPopups = (query = "") => {
+  return axios.get(`/api/v1/popups${query}`);
+};
+
+export const callCreatePopup = (data) => {
+  return axios.post("/api/v1/popups", data);
+};
+
+export const callUpdatePopup = (id, data) => {
+  return axios.put(`/api/v1/popups/${id}`, data);
+};
+
+export const callUpdatePopupStatus = (id, active) => {
+  return axios.put(`/api/v1/popups/${id}/status?active=${active}`);
+};
+
+export const callDeletePopup = (id) => {
+  return axios.delete(`/api/v1/popups/${id}`);
+};

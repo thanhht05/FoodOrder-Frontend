@@ -1,0 +1,176 @@
+.promo-popup-modal {
+  .ant-modal-content {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+
+  .ant-modal-close {
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.promo-popup-body {
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.promo-popup-hero {
+  width: 100%;
+  max-height: 220px;
+  overflow: hidden;
+  background: #f5f5f5;
+
+  img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.promo-popup-content {
+  padding: 20px 24px 24px;
+}
+
+.promo-popup-title {
+  margin: 0 0 8px !important;
+  color: #1f2937;
+}
+
+.promo-popup-desc {
+  color: #4b5563;
+  margin-bottom: 16px !important;
+  white-space: pre-line;
+}
+
+.promo-section {
+  margin-top: 16px;
+}
+
+.promo-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  color: #e65100;
+  margin-bottom: 10px;
+}
+
+.promo-voucher-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.promo-voucher-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px dashed #ff9800;
+  border-radius: 10px;
+  background: #fff8ee;
+}
+
+.promo-voucher-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.promo-voucher-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.promo-voucher-code {
+  font-weight: 700;
+  margin-inline-end: 0;
+}
+
+.promo-voucher-discount {
+  font-size: 13px;
+  color: #1f2937;
+}
+
+.promo-voucher-exp {
+  font-size: 12px;
+}
+
+.promo-product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+
+  @media (max-width: 576px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.promo-product-card {
+  border: 1px solid #f0f0f0;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #fff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.promo-product-thumb {
+  width: 100%;
+  height: 100px;
+  background: #f5f5f5;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.promo-product-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #ececec;
+}
+
+.promo-product-info {
+  padding: 8px 10px;
+}
+
+.promo-product-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.promo-product-price {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e65100;
+}
+
+.promo-popup-footer {
+  margin-top: 20px;
+}

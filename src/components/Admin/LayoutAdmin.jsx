@@ -20,6 +20,8 @@ import {
   ShoppingCartOutlined,
   MessageOutlined,
   GiftOutlined,
+  PictureOutlined,
+  NotificationOutlined,
   GlobalOutlined,
 } from "@ant-design/icons";
 import "./layoutAdmin.scss";
@@ -40,6 +42,8 @@ const AdminLayout = () => {
     if (location.pathname.startsWith("/admin/table")) return "4";
     if (location.pathname === "/admin/order") return "5";
     if (location.pathname.startsWith("/admin/voucher")) return "voucher";
+    if (location.pathname.startsWith("/admin/banner")) return "banner";
+    if (location.pathname.startsWith("/admin/popup")) return "popup";
 
     if (location.pathname.startsWith("/admin/chat")) return "chat";
     return "1";
@@ -85,6 +89,16 @@ const AdminLayout = () => {
               key: "voucher",
               icon: <GiftOutlined />,
               label: <Link to="/admin/voucher">{t("admin.layout.manageVouchers")}</Link>,
+            },
+            {
+              key: "banner",
+              icon: <PictureOutlined />,
+              label: <Link to="/admin/banner">{t("admin.layout.manageBanners")}</Link>,
+            },
+            {
+              key: "popup",
+              icon: <NotificationOutlined />,
+              label: <Link to="/admin/popup">{t("admin.layout.managePopups")}</Link>,
             },
 
             {
