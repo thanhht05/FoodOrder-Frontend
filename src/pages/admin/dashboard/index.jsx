@@ -185,7 +185,13 @@ const DashboardPage = () => {
                                     <List.Item.Meta
                                         avatar={
                                             <Avatar
-                                                src={`${import.meta.env.VITE_BACKEND_URL}/upload/${item.img}`}
+                                                src={
+                                                    item.img
+                                                        ? item.img.startsWith('http')
+                                                            ? item.img
+                                                            : `${import.meta.env.VITE_BACKEND_URL}/upload/${item.img}`
+                                                        : undefined
+                                                }
                                                 size={40}
                                             />
                                         }
